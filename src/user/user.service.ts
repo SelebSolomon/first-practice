@@ -8,10 +8,9 @@ import { User, UserDocument } from './schemas/user.schema';
 import { Model } from 'mongoose';
 import { CreateUserDto } from './dto/create-user.dto';
 import { LoginUserDto } from './dto/login-user.dto';
-import { NotFoundError } from 'rxjs';
 import * as bcrypt from 'bcrypt';
 import { ConfigService } from '@nestjs/config';
-import { PayloadTypes } from './types/payload.types';
+import { PayloadTypes } from '../auth/types/payload.types';
 import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
@@ -90,5 +89,18 @@ export class UserService {
       access_token,
       refresh_token,
     };
+  }
+
+  verifyToken(token: string) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return this.jwtService.verify(token, { secret: process.env.JWT_SECRET });
+    } catch (error) {
+      throw new UnauthorizedException('invalid token ' + error);
+    }
+  }
+
+  findbyId(id: string) {
+    return this.userModel.findById(id);
   }
 }
